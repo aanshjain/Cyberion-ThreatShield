@@ -118,6 +118,27 @@ An unusual process chain involving a suspicious executable launching a high-inte
 
 The observed process sequence is consistent with a possible UAC bypass scenario, but the available records alone do not establish the exact bypass mechanism or conclusively prove the technique. Additional registry, process and security telemetry would strengthen validation.
 
+### T1078 - Valid Accounts
+
+**Relevant telemetry:**
+- Accepted password authentication messages.
+- Username.
+- Source IP address.
+- Authentication timestamp.
+- Related failed authentication events.
+
+**Dataset evidence:**
+- 182 accepted-password messages were identified in the OpenSSH inspection.
+- Source IP and username fields are available for authentication-event analysis.
+
+**Investigation hypothesis:**
+
+A successful SSH password authentication following repeated failures, or an unusual successful login involving an account, source IP or time period, may warrant investigation for possible misuse of valid credentials.
+
+**Limitations:**
+
+A successful login does not independently establish malicious access. Additional context, such as normal login patterns, account ownership, session activity and endpoint telemetry, is required.
+
 ## 4. Secondary Technique Candidates
 
 ### T1059 - Command and Scripting Interpreter
