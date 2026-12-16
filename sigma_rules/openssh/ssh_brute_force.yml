@@ -1,0 +1,50 @@
+title: SSH Failed Password Authentication
+id: 9f1e4e3a-7b21-4d18-9a42-7d9f31c8a101
+status: test
+description: Detects an individual failed SSH password authentication event.
+references:
+    - https://attack.mitre.org/techniques/T1110/001/
+author: Cyberion ThreatShield
+date: 2026-12-16
+tags:
+    - attack.credential_access
+    - attack.t1110.001
+logsource:
+    product: linux
+    service: sshd
+detection:
+    selection:
+        message|contains: 'Failed password'
+    condition: selection
+fields:
+    - message
+    - src_ip
+falsepositives:
+    - Users mistyping passwords
+    - Misconfigured automated SSH clients
+level: low
+---
+title: SSH Brute Force From Single Source IP
+id: 9f1e4e3a-7b21-4d18-9a42-7d9f31c8a102
+status: experimental
+description: Detects 10 or more failed SSH password authentication events from the same source IP within five minutes.
+references:
+    - https://attack.mitre.org/techniques/T1110/001/
+author: Cyberion ThreatShield
+date: 2026-12-16
+tags:
+    - attack.credential_access
+    - attack.t1110.001
+correlation:
+    type: event_count
+    rules:
+        - 9f1e4e3a-7b21-4d18-9a42-7d9f31c8a101
+    group-by:
+        - src_ip
+    timespan: 5m
+    condition:
+        gte: 10
+falsepositives:
+    - Repeated legitimate authentication failures
+    - Automated systems retrying invalid credentials
+level: medium
