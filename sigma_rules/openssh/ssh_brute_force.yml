@@ -1,3 +1,4 @@
+
 title: SSH Failed Password Authentication
 id: 9f1e4e3a-7b21-4d18-9a42-7d9f31c8a101
 status: test
@@ -7,7 +8,7 @@ references:
 author: Cyberion ThreatShield
 date: 2026-12-16
 tags:
-    - attack.credential_access
+    - attack.credential-access
     - attack.t1110.001
 logsource:
     product: linux
@@ -23,6 +24,7 @@ falsepositives:
     - Users mistyping passwords
     - Misconfigured automated SSH clients
 level: low
+
 ---
 title: SSH Brute Force From Single Source IP
 id: 9f1e4e3a-7b21-4d18-9a42-7d9f31c8a102
@@ -33,7 +35,7 @@ references:
 author: Cyberion ThreatShield
 date: 2026-12-16
 tags:
-    - attack.credential_access
+    - attack.credential-access
     - attack.t1110.001
 correlation:
     type: event_count
@@ -48,3 +50,28 @@ falsepositives:
     - Repeated legitimate authentication failures
     - Automated systems retrying invalid credentials
 level: medium
+
+---
+title: Successful SSH Password Authentication
+id: 9f1e4e3a-7b21-4d18-9a42-7d9f31c8a103
+status: test
+description: Records successful SSH password authentication for visibility and correlation with other security events.
+author: Cyberion ThreatShield
+references:
+    - https://attack.mitre.org/techniques/T1021/004/
+date: 2026-12-22
+logsource:
+    product: linux
+    service: sshd
+detection:
+    selection:
+        message|contains: 'Accepted password'
+    condition: selection
+fields:
+    - message
+    - src_ip
+    - username
+falsepositives:
+    - Legitimate SSH access by authorized users
+    - Approved administrative activity
+level: informational
