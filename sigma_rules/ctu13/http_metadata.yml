@@ -1,0 +1,134 @@
+title: CTU13 HTTP Response Contains Executable Content
+id: 6d1a2f40-8b35-4c71-9e20-5a7f3d8c2001
+status: experimental
+description: Detects HTTP metadata records whose response content is identified as a Windows executable by file signature.
+author: Cyberion ThreatShield
+date: 2026-12-28
+tags:
+  - attack.command-and-control
+  - attack.t1105
+logsource:
+  product: ctu13
+  service: http_metadata
+detection:
+  selection:
+    is_executable: 1
+  condition: selection
+fields:
+  - domain
+  - server_ip
+  - uri
+  - magic_name
+  - magic_extension
+  - sha256
+falsepositives:
+  - Legitimate software downloads
+  - Authorized executable distribution
+level: high
+---
+title: CTU13 HTTP Response Contains PE Metadata
+id: 6d1a2f40-8b35-4c71-9e20-5a7f3d8c2002
+status: experimental
+description: Detects HTTP metadata records where PE metadata is present. This identifies executable structure, not maliciousness.
+author: Cyberion ThreatShield
+date: 2026-12-28
+tags:
+  - attack.command-and-control
+  - attack.t1105
+logsource:
+  product: ctu13
+  service: http_metadata
+detection:
+  selection:
+    has_pe_metadata: true
+  condition: selection
+fields:
+  - domain
+  - uri
+  - magic_name
+  - sha256
+falsepositives:
+  - Legitimate Windows executable downloads
+  - Authorized software distribution
+level: medium
+---
+title: CTU13 HTTP Response Contains Executable Binary
+id: 6d1a2f40-8b35-4c71-9e20-5a7f3d8c2003
+status: experimental
+description: Detects HTTP metadata records identified as both binary and executable content.
+author: Cyberion ThreatShield
+date: 2026-12-28
+tags:
+  - attack.command-and-control
+  - attack.t1105
+logsource:
+  product: ctu13
+  service: http_metadata
+detection:
+  selection:
+    is_binary: 1
+    is_executable: 1
+  condition: selection
+fields:
+  - domain
+  - uri
+  - response_type
+  - magic_extension
+  - sha256
+falsepositives:
+  - Legitimate binary software downloads
+  - Authorized executable distribution
+level: high
+---
+title: CTU13 Executable Delivered With Generic Content Type
+id: 6d1a2f40-8b35-4c71-9e20-5a7f3d8c2004
+status: experimental
+description: Detects executable content delivered with a generic application/octet-stream response type.
+author: Cyberion ThreatShield
+date: 2026-12-28
+tags:
+  - attack.command-and-control
+  - attack.t1105
+logsource:
+  product: ctu13
+  service: http_metadata
+detection:
+  selection:
+    is_executable: 1
+    response_type: application/octet-stream
+  condition: selection
+fields:
+  - domain
+  - uri
+  - response_type
+  - magic_extension
+  - sha256
+falsepositives:
+  - Legitimate downloads served as application/octet-stream
+level: high
+---
+title: CTU13 HTTP Executable Content Candidate
+id: 6d1a2f40-8b35-4c71-9e20-5a7f3d8c2005
+status: experimental
+description: Detects HTTP metadata records identified as executable content. This rule does not compare URI extensions; use the dedicated Python analysis for executable and URI extension mismatches.
+author: Cyberion ThreatShield
+date: 2026-12-28
+tags:
+  - attack.command-and-control
+  - attack.t1105
+logsource:
+  product: ctu13
+  service: http_metadata
+detection:
+  selection:
+    is_executable: 1
+  condition: selection
+fields:
+  - domain
+  - uri
+  - magic_extension
+  - sha256
+falsepositives:
+  - Legitimate downloads using extensionless or misleading URLs
+  - Applications that serve executable content through dynamic endpoints
+level: high

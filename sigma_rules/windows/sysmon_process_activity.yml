@@ -1,0 +1,140 @@
+title: Sysmon Process Creation With Akagi Parent
+id: 8c2e1f40-6d31-4b75-9a12-3e8f5c7d1001
+status: experimental
+description: Detects process creation where the parent image contains Akagi, a signal requiring investigation for possible UAC bypass activity.
+author: Cyberion ThreatShield
+date: 2026-12-28
+tags:
+  - attack.privilege-escalation
+  - attack.t1548.002
+logsource:
+  product: windows
+  service: sysmon
+detection:
+  selection:
+    EventID: '1'
+    ParentImage|contains: 'Akagi_64.exe'
+  condition: selection
+fields:
+  - Image
+  - CommandLine
+  - ParentImage
+  - ParentCommandLine
+  - User
+  - IntegrityLevel
+falsepositives:
+  - Authorized UAC bypass testing
+  - Security research and malware analysis labs
+level: high
+---
+title: High Integrity Windows Command Shell Creation
+id: 8c2e1f40-6d31-4b75-9a12-3e8f5c7d1002
+status: experimental
+description: Detects cmd.exe process creation at High integrity. High integrity alone does not establish malicious privilege escalation.
+author: Cyberion ThreatShield
+date: 2026-12-28
+tags:
+  - attack.execution
+  - attack.t1059.003
+logsource:
+  product: windows
+  service: sysmon
+detection:
+  selection:
+    EventID: '1'
+    Image|endswith: '\cmd.exe'
+    IntegrityLevel: High
+  condition: selection
+fields:
+  - Image
+  - CommandLine
+  - ParentImage
+  - User
+  - IntegrityLevel
+falsepositives:
+  - Elevated administrative command prompts
+  - Authorized software installation and maintenance
+level: medium
+---
+title: Command Shell Spawned by Task Manager
+id: 8c2e1f40-6d31-4b75-9a12-3e8f5c7d1003
+status: experimental
+description: Detects cmd.exe launched by Taskmgr.exe. This unusual parent-child relationship warrants investigation but is not independently proof of compromise.
+author: Cyberion ThreatShield
+date: 2026-12-28
+tags:
+  - attack.execution
+  - attack.t1059.003
+logsource:
+  product: windows
+  service: sysmon
+detection:
+  selection:
+    EventID: '1'
+    Image|endswith: '\cmd.exe'
+    ParentImage|endswith: '\Taskmgr.exe'
+  condition: selection
+fields:
+  - Image
+  - CommandLine
+  - ParentImage
+  - ParentCommandLine
+  - User
+falsepositives:
+  - Administrators launching command shells during troubleshooting
+  - Authorized debugging and system administration
+level: medium
+---
+title: Akagi Process Access to Windows Command Shell
+id: 8c2e1f40-6d31-4b75-9a12-3e8f5c7d1004
+status: experimental
+description: Detects Sysmon process access where an Akagi process accesses cmd.exe. Process access does not prove code injection or successful privilege escalation.
+author: Cyberion ThreatShield
+date: 2026-12-28
+tags:
+  - attack.privilege-escalation
+  - attack.t1548.002
+logsource:
+  product: windows
+  service: sysmon
+detection:
+  selection:
+    EventID: '10'
+    SourceImage|contains: 'Akagi_64.exe'
+    TargetImage|endswith: '\cmd.exe'
+  condition: selection
+fields:
+  - SourceImage
+  - TargetImage
+  - GrantedAccess
+  - CallTrace
+falsepositives:
+  - Authorized UAC bypass testing
+  - Security research and malware analysis labs
+level: high
+---
+title: Sysmon Process Access With Maximum Access Mask
+id: 8c2e1f40-6d31-4b75-9a12-3e8f5c7d1005
+status: experimental
+description: Detects Sysmon process access events with the observed maximum access mask. The access mask alone does not establish process injection or malicious intent.
+author: Cyberion ThreatShield
+date: 2026-12-28
+tags:
+  - attack.defense-evasion
+logsource:
+  product: windows
+  service: sysmon
+detection:
+  selection:
+    EventID: '10'
+    GrantedAccess: '0x001fffff'
+  condition: selection
+fields:
+  - SourceImage
+  - TargetImage
+  - GrantedAccess
+  - CallTrace
+falsepositives:
+  - Legitimate system services requesting broad process access
+  - Debuggers and authorized diagnostic tools
+level: medium

@@ -75,3 +75,32 @@ falsepositives:
     - Legitimate SSH access by authorized users
     - Approved administrative activity
 level: informational
+---
+title: SSH Failed Authentication Followed by Successful Authentication
+id: 9f1e4e3a-7b21-4d18-9a42-7d9f31c8a104
+status: experimental
+description: |
+    Detects a failed SSH password authentication followed by a successful
+    SSH password authentication from the same source IP and for the same
+    username within 30 minutes. This is suspicious authentication behaviour
+    and does not independently confirm account compromise.
+references:
+    - https://attack.mitre.org/techniques/T1110/001/
+    - https://attack.mitre.org/techniques/T1078/
+author: Cyberion ThreatShield
+date: 2026/12/28
+tags:
+    - attack.credential-access
+    - attack.t1110.001
+    - attack.initial-access
+    - attack.t1078
+correlation:
+    type: temporal_ordered
+    rules:
+        - 9f1e4e3a-7b21-4d18-9a42-7d9f31c8a101
+        - 9f1e4e3a-7b21-4d18-9a42-7d9f31c8a103
+    group-by:
+        - src_ip
+        - username
+    timespan: 30m
+level: high

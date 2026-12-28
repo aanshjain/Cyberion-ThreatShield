@@ -22,3 +22,6 @@ venv/
 .env
 .env.*
 !.env.example
+
+# Generated normalized telemetry exports
+threat_hunting/*_sigma_events.jsonl

@@ -1,222 +1,214 @@
-🛡️ Cyberion ThreatShield
+# 🛡️ Cyberion ThreatShield
 
-SSH Authentication Monitoring and Brute-Force Detection System
+### Detection Engineering & Threat Hunting
 
-Cyberion ThreatShield is a Python-based cybersecurity project designed to analyse authentication logs, identify suspicious repeated login failures, and generate security alerts. It combines log parsing, detection engineering, Sigma rules, automated reporting and an interactive Streamlit dashboard.
+Cyberion ThreatShield is a four-week defensive cybersecurity project focused on detection engineering, hypothesis-driven threat hunting and incident investigation.
 
-Project Overview
+The project analyses three types of security telemetry—Linux OpenSSH authentication logs, CTU-13 network metadata and Windows Sysmon events—to identify suspicious activity, develop Sigma detection rules, investigate findings and document incident response procedures.
 
-The project follows a four-stage workflow:
+The work emphasizes evidence-based conclusions, MITRE ATT&CK mapping, false-positive analysis and transparent documentation of investigative limitations.
 
-Log Analysis and Preparation: Inspect authentication datasets and extract structured events.
+---
 
-Detection Engineering: Identify repeated failed SSH logins using a configurable rolling time window and Sigma rules.
+## Project Objectives
 
-Real Log Formats and Alert Reports: Support authentication log formats and export security findings.
+- Analyse heterogeneous security telemetry from Linux, network and Windows sources.
+- Develop and validate Sigma detection rules.
+- Identify suspicious authentication, network and endpoint behaviour.
+- Conduct structured, hypothesis-driven threat hunts.
+- Map detection capabilities to MITRE ATT&CK Enterprise.
+- Document investigation findings through incident case reports.
+- Develop practical incident response playbooks.
+- Evaluate detection thresholds and false-positive scenarios.
 
-Dashboard and Incident Summary: Visualise authentication activity and document security findings.
+## Telemetry Sources
 
-Features
+| Source | Description | Investigation Focus |
+|---|---|---|
+| LogHub OpenSSH | Linux SSH authentication logs | Brute force, password spraying and authentication correlation |
+| CTU-13 Botnet-42 (Neris) | HTTP and network metadata | Executable transfers and suspicious URL/file-type mismatches |
+| Windows Sysmon | Process creation and process-access events | Suspicious process lineage and possible privilege escalation |
 
-OpenSSH authentication log parsing.
+## Key Detection Findings
 
-Structured authentication event extraction.
+### 1. SSH Authentication Analysis
 
-SSH brute-force detection using configurable thresholds.
+The parsed OpenSSH dataset contained:
 
-Rolling five-minute detection window by default.
+- 197,394 failed authentication events.
+- 182 successful password-authentication events.
+- 1,007 unique source IPs among failed events.
+- 175 source IPs meeting the configured threshold of 10 failures within five minutes.
 
-Source-IP-based detection.
+A separate password-spraying analysis identified 70 source IPs attempting authentication against at least 10 distinct usernames within five minutes.
 
-Sigma detection rules mapped to MITRE ATT&CK.
+A failure-to-success correlation hunt examined suspicious authentication sequences.
 
-CSV and JSON alert reporting.
+These findings identify suspicious patterns, not confirmed account compromises.
 
-Interactive Streamlit dashboard.
+### 2. HTTP Executable-Disguise Analysis
 
-Failed-login activity visualisation.
+The CTU-13 analysis examined 786 HTTP metadata records and identified seven records where executable file metadata was associated with URLs that did not use an `.exe` extension.
 
-Suspicious source-IP identification.
+Observed URL extensions included `.php`, `.gif`, `.txt` and `.jpg`.
 
-Incident summary with defensive recommendations.
+The identified mismatches require investigation and do not independently prove that a file was malicious or executed.
 
-Automated tests using pytest.
+### 3. Windows Process-Lineage Analysis
 
-Technology Stack
+The Windows Sysmon sample contained seven records, including two process-creation events and five process-access events.
 
-Technology
+The observed process relationship was:
 
-Purpose
+`Akagi_64.exe → Taskmgr.exe → cmd.exe`
 
-Python
+The process chain provides investigative context for possible UAC bypass activity. The limited sample does not independently establish successful privilege escalation or process injection.
 
-Core implementation
+---
 
-Regular Expressions
+## Detection Engineering
 
-Log parsing
+The project contains **16 Sigma rules** distributed across four rule files.
 
-Pandas
+| Rule family | Rules | Detection focus |
+|---|---:|---|
+| OpenSSH authentication | 4 | Failed authentication, brute force and failure-to-success correlation |
+| SSH password spraying | 2 | Multiple usernames targeted by one source |
+| CTU-13 HTTP metadata | 5 | Executable content and file metadata |
+| Windows Sysmon | 5 | Process creation, lineage and process access |
+| **Total** | **16** | |
 
-Data processing
+The library includes three correlation-style detections:
 
-Streamlit
+- SSH brute-force correlation.
+- SSH password-spraying correlation.
+- SSH failed-authentication followed by successful authentication.
 
-Interactive dashboard
+Rules include ATT&CK mappings, severity levels and false-positive considerations.
 
-Plotly
+## MITRE ATT&CK Coverage
 
-Data visualisation
+The project assesses 20 unique ATT&CK Enterprise techniques.
 
-Sigma
+| Coverage status | Technique count |
+|---|---:|
+| Covered | 0 |
+| Partially Covered | 7 |
+| Not Covered | 13 |
+| **Total** | **20** |
 
-Detection rule definitions
+No technique is marked fully Covered because the available telemetry and validation scope do not justify that classification.
 
-pytest
+See:
 
-Automated testing
+- `coverage_matrix/attack_coverage_matrix.csv`
+- `coverage_matrix/attack_coverage.md`
+- `coverage_matrix/coverage_methodology.md`
 
-JSON / CSV
+## Threat Hunting and Incident Investigation
 
-Structured data and alert exports
+### Structured hunts
 
-Repository Structure
+The repository includes:
 
+- SSH brute-force investigation.
+- SSH failure-to-success correlation hunt.
+- HTTP executable-disguise investigation.
+- Windows Sysmon suspicious process-lineage hunt.
+
+### Incident case reports
+
+- `incident_cases/CASE-001-ssh-brute-force.md`
+- `incident_cases/CASE-002-ssh-failure-success.md`
+
+### Incident response playbooks
+
+- SSH brute-force and password-spraying response.
+- Suspicious SSH authentication-success response.
+- Suspicious download and process-lineage response.
+
+### IOC research
+
+`ioc_research/IOC-RESEARCH-NOTES.md` consolidates relevant hashes, domains, server addresses and SSH source-IP observations.
+
+The indicators have not been represented as externally reputation-verified malicious infrastructure.
+
+## Detection Tuning
+
+Three tuning exercises are documented in:
+
+`detection_tuning/detection-rule-tuning-report.md`
+
+They cover:
+
+1. SSH brute-force threshold evaluation.
+2. SSH password-spraying threshold evaluation.
+3. HTTP executable-disguise detection with an optional analyst-controlled domain allowlist.
+
+The SSH baseline thresholds were retained to avoid unnecessarily losing lower-volume activity.
+
+The HTTP allowlist is empty by default. The tuning change preserved all seven original CTU-13 indicators.
+
+---
+
+## Repository Structure
+
+```text
 Cyberion-ThreatShield/
 │
 ├── coverage_matrix/
-├── data_dictionary/
-├── datasets/
-├── documentation/
-├── sigma_rules/
-│   └── openssh/
-│       └── ssh_brute_force.yml
+│   ├── attack_coverage_matrix.csv
+│   ├── attack_coverage.md
+│   └── coverage_methodology.md
 │
-├── dashboard/
-│   └── app.py
+├── data_dictionary/
+│
+├── datasets/
+│   ├── openssh.log
+│   ├── ctu13_neris_network_metadata.json
+│   └── UACME_59_Sysmon.*
+│
+├── detection_tuning/
+│   └── detection-rule-tuning-report.md
+│
+├── documentation/
+│   ├── executive_summary.md
+│   ├── dataset_methodology.md
+│   ├── project_scope.md
+│   └── attack_technique_selection.md
+│
+├── incident_cases/
+│   ├── CASE-001-ssh-brute-force.md
+│   └── CASE-002-ssh-failure-success.md
+│
+├── ioc_research/
+│   └── IOC-RESEARCH-NOTES.md
+│
+├── playbooks/
+│   ├── PB-001-ssh-brute-force-password-spraying.md
+│   ├── PB-002-suspicious-ssh-authentication-success.md
+│   └── PB-003-suspicious-download-and-process-lineage.md
+│
+├── sigma_rules/
+│   ├── openssh/
+│   ├── ctu13/
+│   └── windows/
 │
 ├── threat_hunting/
 │   ├── scripts/
 │   ├── ssh_bruteforce_hunt_01.md
 │   ├── ssh_bruteforce_hunt_02.md
-│   └── ssh_bruteforce_alerts.csv
+│   ├── http_executable_disguise_hunt_01.md
+│   └── sysmon_uac_process_lineage_hunt_01.md
 │
 ├── tests/
-│   ├── test_sigma_rules.py
-│   └── test_ssh_bruteforce.py
+│
+├── dashboard/
+│   └── app.py
 │
 ├── INCIDENT.md
+├── README.md
 ├── requirements.txt
-└── README.md
-
-Installation
-
-Clone the repository:
-
-git clone https://github.com/aanshjain/Cyberion-ThreatShield.git
-cd Cyberion-ThreatShield
-
-Create a virtual environment:
-
-python3 -m venv .venv
-source .venv/bin/activate
-
-Install dependencies:
-
-pip install -r requirements.txt
-
-Running the Dashboard
-
-Start the Streamlit application:
-
-streamlit run dashboard/app.py
-
-Open the local URL displayed in the terminal.
-
-Upload either:
-
-A Linux/OpenSSH authentication log (.log or .txt).
-
-A parsed JSONL authentication event file (.jsonl).
-
-The dashboard displays:
-
-Total authentication events.
-
-Failed and successful logins.
-
-Brute-force detection alerts.
-
-Failed authentication activity over time.
-
-Flagged source IP addresses.
-
-Downloadable CSV and JSON alert reports.
-
-Detection Logic
-
-The default SSH brute-force detection configuration is:
-
-Parameter
-
-Default
-
-Failed login threshold
-
-10
-
-Time window
-
-5 minutes
-
-Grouping
-
-Source IP
-
-Detection type
-
-Rolling-window analysis
-
-An alert is generated when a source IP records at least 10 failed authentication attempts within a rolling five-minute period.
-
-Testing
-
-Run the automated test suite:
-
-python3 -m pytest -v
-
-The existing test suite validates detection thresholds, time-window behaviour, independent source-IP grouping, successful-login exclusion, timestamp rollover and Sigma rule parsing.
-
-Incident Analysis
-
-Refer to INCIDENT.md for:
-
-Dataset statistics.
-
-Highest-volume suspicious source IPs.
-
-Detection timeline.
-
-Potential security impact.
-
-Defensive recommendations.
-
-Analysis limitations.
-
-Ethical and Legal Notice
-
-This project is intended for educational and defensive cybersecurity purposes.
-
-Only analyse authentication logs from systems you own or have explicit permission to inspect. Do not use the project to access, attack or monitor systems without authorisation.
-
-The included datasets are used for security research and detection-engineering exercises. Avoid committing real usernames, sensitive authentication records or personally identifiable information.
-
-Project Status
-
-Cyberion ThreatShield — Four-Week Cybersecurity Internship Project
-
-The project covers authentication log analysis, detection engineering, alert reporting, dashboard visualisation and incident documentation.
-
-Developed by Aansh Jain
-B.Tech Computer Science and Engineering
-Jaypee University of Information Technology
+├── create_final_presentation.py
+└── Cyberion_ThreatShield_Final_Presentation.pptx
+head -n 8 README.md

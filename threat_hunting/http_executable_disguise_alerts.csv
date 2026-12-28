@@ -1,0 +1,8 @@
+timestamp,domain,server_ip,uri,url_extension,detected_extension,response_type,sha256
+08/10/11 09:06:36,ii.ebatmoyhuy.com,94.63.149.152:80,/rus.php,php,exe,application/octet-stream,94eac895ebbb0d4932d5b4d905729320e88970231369a7750673a76e6e373605
+08/10/11 09:06:44,hn.yigeyuming.com:82,122.224.6.164:82,/hn.gif?t=0.9630548,gif,exe,image/gif,2bfd57e970852c3589a5fa49e28d2ff33a044311e322da09e6476608a48a549c
+08/10/11 09:13:23,hn.yigeyuming.com:82,122.224.6.164:82,/hn.gif?t=0.9300806,gif,exe,image/gif,2bfd57e970852c3589a5fa49e28d2ff33a044311e322da09e6476608a48a549c
+08/10/11 09:06:43,nocomcom.com,195.88.191.59:80,/kx4.txt,txt,exe,text/plain,6fbc4d506f4d4e0a64ca09fd826408d3103c1a258c370553583a07a4cb9a6530
+08/10/11 09:06:54,61.147.99.179:81,61.147.99.179:81,/gggg_r.jpg?t=0.4343531,jpg,exe,image/jpeg,03f2eb26d958ade793da344a7c2ec27aaa75d9d1fa26770eef0c753c89d7aa66
+08/10/11 09:13:33,61.147.99.179:81,61.147.99.179:81,/gggg_r.jpg?t=0.7514459,jpg,exe,image/jpeg,03f2eb26d958ade793da344a7c2ec27aaa75d9d1fa26770eef0c753c89d7aa66
+08/10/11 09:13:18,88.perfectexe.com:88,60.190.223.75:88,/bd.jpg?t=0.9809509,jpg,exe,image/jpeg,76d3d7c35ca21b967c9dcf0125300f56ec74e00e6a3d0a90ff0aa8659b2e3b2b

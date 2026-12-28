@@ -1,0 +1,2 @@
+timestamp,computer,image,command_line,parent_image,user,integrity_level,process_guid,parent_process_guid
+2020-10-05 20:43:58.450239+00:00,LAPTOP-JU4M3I0E,C:\Windows\System32\Taskmgr.exe,C:\windows\system32\taskmgr.exe,C:\Users\bouss\Downloads\UACME-3.2.6\Source\Akagi\output\x64\Debug\Akagi_64.exe,LAPTOP-JU4M3I0E\bouss,High,{00247c92-858e-5f7b-0000-00105241202b},{00247c92-858e-5f7b-0000-00106b29202b}
